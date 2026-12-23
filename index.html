@@ -50,6 +50,7 @@
         .save-btn { background: #177245; }
         .cancel-btn { background: transparent; color: #24302d; border: 1px solid #bdc9c2; }
         .pause-btn { background: #f0e4c9; color: #6b5120; }
+        .row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
         .paused { opacity: .6; }
         .loan-balance { text-align: right; font-family: Arial, sans-serif; }
         .empty { color: #78857f; text-align: center; font-style: italic; }
@@ -168,7 +169,7 @@
         <button id="delete-all-data" class="danger-btn" type="button">Delete all budget data</button>
     </section>
 
-    <section class="section"><h2>Income</h2><div class="table-wrap"><table><thead><tr><th>Description</th><th>Due date</th><th>Frequency</th><th class="amount">This cycle</th><th></th></tr></thead><tbody id="income-list"></tbody></table></div></section>
+    <section class="section"><h2>Income</h2><div class="backup-actions" style="margin:0 0 10px"><button class="sort-date-btn" data-sort-type="income" type="button" aria-pressed="false">Sort by date</button></div><div class="table-wrap"><table><thead><tr><th>Description</th><th>Due date</th><th>Frequency</th><th class="amount">This cycle</th><th></th></tr></thead><tbody id="income-list"></tbody></table></div></section>
     <section class="section"><h2>Expenses</h2><div class="backup-actions" style="margin:0 0 10px"><button class="sort-date-btn" data-sort-type="expense" type="button" aria-pressed="false">Sort by date</button></div><div class="table-wrap"><table><thead><tr><th>Description</th><th>Due date</th><th>Frequency</th><th class="amount">This cycle</th><th></th></tr></thead><tbody id="expense-list"></tbody></table></div></section>
     <section class="section"><h2>Loan repayments</h2><div class="backup-actions" style="margin:0 0 10px"><button class="sort-date-btn" data-sort-type="loan" type="button" aria-pressed="false">Sort by date</button></div><div class="table-wrap"><table><thead><tr><th>Description</th><th>Due date</th><th>Frequency</th><th class="loan-balance">Owing</th><th class="amount">This cycle</th><th></th></tr></thead><tbody id="loan-list"></tbody></table></div></section>
     <section class="section"><h2>Once-off payments</h2><div class="backup-actions" style="margin:0 0 10px"><button class="sort-date-btn" data-sort-type="once" type="button" aria-pressed="false">Sort by date</button></div><div class="table-wrap"><table><thead><tr><th>Description</th><th>Due date</th><th class="amount">This cycle</th><th></th></tr></thead><tbody id="once-list"></tbody></table></div></section>
@@ -608,6 +609,7 @@
         amountText.textContent = transaction.paused ? 'Paused' : (isPaid ? 'Paid' : (isDue ? currency.format(transaction.amount) : 'Not due'));
         fortnightly.appendChild(amountText);
         const action = document.createElement('td');
+        action.className = 'row-actions';
         const editButton = document.createElement('button');
         editButton.className = 'edit-btn';
         editButton.type = 'button';
@@ -623,21 +625,18 @@
         pauseButton.type = 'button';
         pauseButton.textContent = transaction.paused ? 'Resume' : 'Pause';
         pauseButton.addEventListener('click', () => togglePaused(transaction.id));
-        if (transaction.type === 'once') {
-            const paidButton = document.createElement('button');
-            paidButton.className = 'save-btn';
-            paidButton.type = 'button';
-            paidButton.textContent = isPaid ? 'Undo paid' : 'Mark paid';
-            paidButton.addEventListener('click', () => togglePaid(transaction.id));
-            action.append(editButton, paidButton, deleteButton);
-        } else {
-            const paidButton = document.createElement('button');
-            paidButton.className = 'save-btn';
-            paidButton.type = 'button';
-            paidButton.textContent = isPaid ? 'Undo paid' : 'Mark paid';
-            paidButton.addEventListener('click', () => togglePaid(transaction.id));
-            action.append(editButton, paidButton, pauseButton, deleteButton);
-        }
+        const paidButton = document.createElement('button');
+        paidButton.className = 'save-btn';
+        paidButton.type = 'button';
+        paidButton.textContent = isPaid ? 'Undo paid' : 'Mark paid';
+        paidButton.addEventListener('click', () => togglePaid(transaction.id));
+        const putAsideButton = document.createElement('button');
+        putAsideButton.className = 'save-btn';
+        putAsideButton.type = 'button';
+        putAsideButton.textContent = isPaid ? 'Undo put aside' : 'Put aside';
+        putAsideButton.addEventListener('click', () => togglePaid(transaction.id));
+        if (transaction.type === 'once') action.append(editButton, paidButton, putAsideButton, deleteButton);
+        else action.append(editButton, paidButton, putAsideButton, pauseButton, deleteButton);
         if (transaction.paused || isPaid) row.className = transaction.paused ? 'paused' : 'paid';
         else if (!isDue) row.className = 'not-due';
         if (transaction.type === 'loan') row.append(description, original, frequency, balance, fortnightly, action);
